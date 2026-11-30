@@ -152,6 +152,8 @@ jobs:
       - name: Run wos-porter headless (Claude Code)
         working-directory: C:\src\wos-porter
         shell: pwsh
+        env:
+          PLUGIN_DIR: ${{ steps.prep.outputs.plugin_dir }}
         run: |
           $ErrorActionPreference = 'Stop'
           $logDir = "C:\src\wos-porter\_logs"
@@ -180,11 +182,11 @@ jobs:
           Write-Host "Prompt: $prompt"
           Write-Host "Model:  $env:CLAUDE_MODEL"
           if ($env:ANTHROPIC_BASE_URL) { Write-Host "Gateway: $env:ANTHROPIC_BASE_URL" } else { Write-Host "Gateway: (none — direct Anthropic API)" }
-          Write-Host "Plugin: ${{ steps.prep.outputs.plugin_dir }}"
+          Write-Host "Plugin: $env:PLUGIN_DIR"
 
           claude `
             -p $prompt `
-            --plugin-dir "${{ steps.prep.outputs.plugin_dir }}" `
+            --plugin-dir $env:PLUGIN_DIR `
             --model $env:CLAUDE_MODEL `
             --max-turns ([int]$env:MAX_TURNS) `
             --dangerously-skip-permissions `
